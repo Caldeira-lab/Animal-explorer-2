@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Animal Explorer</title><meta name="theme-color" content="#1f5c2e">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-v2.png">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f8ee;--card:#fff;--ink:#17301d;--g:#2e7d3a;--soft:#dcedd0;--sun:#fbf5c4}
@@ -34,7 +34,10 @@ nav a{flex:1;text-align:center;text-decoration:none;color:var(--ink);font-weight
 .more{padding:0 16px;text-align:left}
 nav{border-radius:26px 26px 0 0;border-top:1px solid #9fd07855}nav a{color:#c9d4c6}nav a.on{background:none;color:#90e848}nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .lion>img{width:92%;max-width:520px;margin:12px auto 0;padding-bottom:64px;-webkit-mask-image:none;mask-image:none}
-</style></head><body><main id="m"></main><nav id="n"></nav>
+</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Animal Explorer">
+<style>html{background:#0c2010}#sp{position:fixed;inset:0;z-index:99;background:#0c2010;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:900 2.6rem/1 Nunito,system-ui,sans-serif;text-align:center;animation:sai .4s 1.6s forwards}#sp img{width:110px;margin-bottom:18px}#sp span{display:block;color:#90e848}@keyframes sai{to{opacity:0;visibility:hidden}}</style>
+</head><body><div id="sp" aria-hidden="true"><img src="pata.png" alt="">Animal<span>Explorer</span></div><main id="m"></main><nav id="n"></nav>
 <script>
 const $=s=>document.querySelector(s),m=$('#m'),API='https://api.inaturalist.org/v1/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
