@@ -1,0 +1,131 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Animal Explorer</title><meta name="theme-color" content="#1f5c2e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f8ee;--card:#fff;--ink:#17301d;--g:#2e7d3a;--soft:#dcedd0;--sun:#fbf5c4}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1f14;--card:#183020;--ink:#e8f3e2;--g:#4fa85b;--soft:#22442b;--sun:#4a5a2a}}
+*{box-sizing:border-box;margin:0}body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 90px}
+main{max-width:900px;margin:auto;padding:16px}h1{font-size:2rem;font-weight:900}h2{margin:22px 0 10px;font-size:1.2rem}p{line-height:1.6}
+input,select{font:inherit;width:100%;padding:13px 16px;border-radius:14px;border:2px solid var(--soft);background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:11px 16px;background:var(--soft);color:var(--ink);cursor:pointer}
+button.p{background:var(--g);color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin:12px 0}
+.a{background:var(--card);padding:0;text-align:left;overflow:hidden;transition:transform .2s}.a:active{transform:scale(.97)}
+.a img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;font-size:3rem;background:var(--soft)}
+.a div{padding:8px 10px}.a small{display:block;font-weight:400;font-style:italic}
+.hero{text-align:center}.hero>img,.hero>svg{width:220px;max-width:70%;margin:10px}.big{width:100%;max-height:420px;object-fit:contain;border-radius:20px;background:var(--soft)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--ink);font-weight:700;font-size:.8rem;padding:6px;border-radius:12px}nav a.on{background:var(--soft)}
+.o{display:block;width:100%;margin:8px 0;text-align:left}.ok{background:var(--g);color:#fff}.no{background:#b3473b;color:#fff}
+
+:root{--bg:#0c2010;--card:#15331b;--ink:#fff;--soft:#24482a;--sun:#4a5a2a;--g:#2e7d3a}
+#h{margin:-16px;text-align:center;background:radial-gradient(circle at 50% 20%,#2c5a26,#0c2010 75%)}
+.top{position:relative;padding:22px 16px 0}.top>img{width:76px}.top h1{font-size:3.1rem;line-height:1}.top h1 span{display:block;color:#90e848}
+.heart{position:absolute;right:18px;top:18px;color:#fff;font-size:2.4rem;text-decoration:none}
+.top p{margin:12px auto 18px;max-width:280px;font-size:1.05rem}
+#s{background:#f4f6f2;color:#17301d;border:0;border-radius:40px;padding:17px 22px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px 0}
+.cats button{background:#0c201099;border:1px solid #9fd07855;padding:12px 2px;font-size:.9rem}.cats img{display:block;height:40px;margin:0 auto 6px}
+.lion{position:relative}.lion>img{display:block;width:100%;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 75%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 75%,transparent)}
+.cta{position:absolute;bottom:14px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:900;font-size:1.15rem;text-decoration:none;text-shadow:0 2px 6px #000}
+.cta b{width:58px;height:58px;border-radius:50%;background:#6fd45c;display:grid;place-items:center;font-size:1.8rem;text-shadow:none}
+.more{padding:0 16px;text-align:left}
+nav{border-radius:26px 26px 0 0;border-top:1px solid #9fd07855}nav a{color:#c9d4c6}nav a.on{background:none;color:#90e848}nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.lion>img{width:92%;max-width:520px;margin:12px auto 0;padding-bottom:64px;-webkit-mask-image:none;mask-image:none}
+</style></head><body><main id="m"></main><nav id="n"></nav>
+<script>
+const $=s=>document.querySelector(s),m=$('#m'),API='https://api.inaturalist.org/v1/';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS=[['Todos',1,'🌍'],['Mamíferos',40151,'🦊'],['Aves',3,'🦜'],['Répteis',26036,'🦎'],['Anfíbios',20978,'🐸'],['Peixes','47178,47273','🐟'],['Insetos',47158,'🦋'],['Aracnídeos',47119,'🕷️'],['Crustáceos',85493,'🦀'],['Moluscos',47115,'🐙'],['Outros invertebrados','47491,47534,47549','🪸']];
+// Seleção com filtros: nome científico|cor|habitat|alimentação
+const SEL=`Panthera leo|amarelo|savana|carnívoro
+Panthera onca|amarelo|floresta|carnívoro
+Loxodonta africana|cinza|savana|herbívoro
+Giraffa camelopardalis|amarelo|savana|herbívoro
+Ailuropoda melanoleuca|preto e branco|floresta|herbívoro
+Chrysocyon brachyurus|laranja|savana|onívoro
+Hydrochoerus hydrochaeris|marrom|água doce|herbívoro
+Ramphastos toco|preto e branco|savana|onívoro
+Anodorhynchus hyacinthinus|azul|savana|herbívoro
+Aptenodytes forsteri|preto e branco|oceano|carnívoro
+Chelonia mydas|verde|oceano|herbívoro
+Iguana iguana|verde|floresta|herbívoro
+Dendrobates tinctorius|azul|floresta|carnívoro
+Amphiprion ocellaris|laranja|oceano|onívoro
+Carcharodon carcharias|cinza|oceano|carnívoro
+Danaus plexippus|laranja|campo|herbívoro`.split('\n').map(l=>l.split('|'));
+let favs=[];try{favs=JSON.parse(localStorage.ae||'[]')}catch{}
+const cache={};
+const get=async u=>{if(cache[u])return cache[u];const r=await fetch(u);if(!r.ok)throw 0;return cache[u]=await r.json()};
+const taxa=async q=>(await get(API+'taxa?locale=pt-BR&is_active=true&'+q)).results;
+const name=t=>t.preferred_common_name||t.name;
+const card=t=>`<button class="a" onclick="location.hash='a/${t.id}'">${t.default_photo?`<img loading="lazy" src="${esc(t.default_photo.medium_url)}" alt="">`:'<span class="ph">🐾</span>'}<div>${esc(name(t))}<small>${esc(t.name)}</small></div></button>`;
+const fail=(el,f)=>{el.innerHTML='<p>Não foi possível carregar. Verifique a internet.</p><button class="p">Tentar de novo</button>';el.querySelector('button').onclick=f};
+const lion=`<svg viewBox="0 0 200 200" role="img" aria-label="Leão"><circle cx="100" cy="100" r="98" fill="var(--sun)"/><circle cx="100" cy="104" r="70" fill="#a8581f" stroke="#c8742a" stroke-width="14" stroke-dasharray="18 10"/><circle cx="62" cy="62" r="15" fill="#eeb04a"/><circle cx="138" cy="62" r="15" fill="#eeb04a"/><circle cx="100" cy="108" r="50" fill="#f2bd57"/><ellipse cx="100" cy="128" rx="28" ry="21" fill="#fbe5b5"/><g fill="#3b2412"><circle cx="80" cy="98" r="6"/><circle cx="120" cy="98" r="6"/><path d="M88 116h24l-12 13z"/></g><path d="M100 128v7q-8 8-16 1m16-1q8 8 16 1" fill="none" stroke="#3b2412" stroke-width="3"/></svg>`;
+let st={c:0,q:'',p:1,f:['','','']};
+function home(){m.innerHTML=`<div id="h"><div class="top"><a class="heart" href="#favoritos" aria-label="Favoritos">♡</a><img src="pata.png" alt=""><h1>Animal <span>Explorer</span></h1><p>Descubra, aprenda e teste seus conhecimentos!</p><input id="s" type="search" placeholder="🔍  Pesquisar um animal..." enterkeyhint="search"></div>
+<div class="cats">${CATS.slice(1,7).map((c,i)=>`<button onclick="st={c:${i+1},q:'',p:1,f:['','','']};location.hash='explorar'"><img src="i${i+1}.png" alt="">${c[0]}</button>`).join('')}</div>
+<div class="lion"><img src="leao.png" alt="Leão"><a class="cta" href="#explorar" onclick="st={c:0,q:'',p:1,f:['','','']}">Explore o reino animal<b>→</b></a></div>
+<div class="more"><h2>Descubra</h2><div class="grid" id="d">Carregando…</div></div></div>`;
+$('#s').onchange=e=>{st={c:0,q:e.target.value,p:1,f:['','','']};location.hash='explorar'};
+sel([...SEL].sort(()=>Math.random()-.5).slice(0,4),$('#d'))}
+async function sel(list,el){try{const r=await Promise.all(list.map(async s=>(await taxa('per_page=5&q='+encodeURIComponent(s[0]))).find(t=>t.name==s[0])));el.innerHTML=r.filter(Boolean).map(card).join('')}catch{fail(el,()=>sel(list,el))}}
+function explore(){const F=['Cor','Habitat','Alimentação'];
+m.innerHTML=`<h1>Explorar</h1><div class="row"><input id="s" type="search" placeholder="Nome popular ou científico" value="${esc(st.q)}"><select id="c">${CATS.map((c,i)=>`<option value="${i}" ${i==st.c?'selected':''}>${c[0]}</option>`).join('')}</select><button id="fb">Filtrar</button></div>
+<div id="f" hidden><p>Os filtros valem para a seleção em destaque (${SEL.length} espécies).</p><div class="row">${F.map((n,i)=>`<select data-i="${i}"><option value="">${n}</option>${[...new Set(SEL.map(s=>s[i+1]))].map(v=>`<option ${st.f[i]==v?'selected':''}>${v}</option>`).join('')}</select>`).join('')}</div></div>
+<div class="grid" id="g"></div><button id="more" hidden>Mostrar mais</button>`;
+$('#fb').onclick=()=>$('#f').hidden=!$('#f').hidden;
+$('#s').onchange=e=>{st.q=e.target.value;st.f=['','',''];explore()};
+$('#c').onchange=e=>{st.c=+e.target.value;st.f=['','',''];explore()};
+m.querySelectorAll('[data-i]').forEach(x=>x.onchange=()=>{st.f[x.dataset.i]=x.value;st.q='';st.c=0;explore()});
+const g=$('#g');
+if(st.f.some(Boolean)){$('#f').hidden=false;const l=SEL.filter(s=>st.f.every((v,i)=>!v||s[i+1]==v));return l.length?sel(l,g):g.innerHTML='Nenhum animal com esses filtros.'}
+st.p=1;load()}
+async function load(){const g=$('#g'),b=$('#more');b.hidden=true;if(st.p==1)g.textContent='Carregando…';
+const key=JSON.stringify(st);
+try{const r=await taxa(`taxon_id=${CATS[st.c][1]}&rank=species&per_page=30&page=${st.p}&q=${encodeURIComponent(st.q)}`);
+if(key!=JSON.stringify(st)||!g.isConnected)return;if(st.p==1)g.innerHTML=r.length?'':'Nada encontrado. Tente o nome científico.';
+g.insertAdjacentHTML('beforeend',r.map(card).join(''));b.hidden=r.length<30;b.onclick=()=>{st.p++;load()}}catch{b.hidden=false;b.textContent='Erro. Tentar de novo';b.onclick=load;if(st.p==1)g.textContent=''}}
+const IUCN={lc:'Pouco preocupante',nt:'Quase ameaçada',vu:'Vulnerável',en:'Em perigo',cr:'Criticamente em perigo',ew:'Extinta na natureza',ex:'Extinta',dd:'Dados insuficientes'};
+const status=t=>{const c=t.conservation_status;return c?IUCN[String(c.status).toLowerCase()]||c.status.toUpperCase():'Não informado pela fonte'};
+async function sheet(id){m.textContent='Carregando…';const here=location.hash;try{
+const t=(await get(API+'taxa/'+id+'?locale=pt-BR')).results[0];let txt='';
+try{const w=await get('https://pt.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles='+encodeURIComponent(t.name));txt=Object.values(w.query.pages)[0].extract||''}catch{}
+if(here!=location.hash)return;
+const body=txt.split(/\n(?===)/).map(s=>{const h=s.match(/^=+\s*(.*?)\s*=+/),b=s.replace(/^=+.*=+/,'').trim();return !b||/Refer|Liga|Ver tamb|Notas|Biblio/.test(h?.[1])?'':`<h2>${esc(h?h[1]:'Sobre')}</h2><p style="white-space:pre-line">${esc(b)}</p>`}).join('');
+const on=()=>favs.some(f=>f.id==t.id);
+m.innerHTML=`<button onclick="history.back()">Voltar</button>${t.default_photo?`<img class="big" src="${esc(t.default_photo.medium_url)}" alt=""><small>${esc(t.default_photo.attribution)}</small>`:''}
+<h1>${esc(name(t))}</h1><p><i>${esc(t.name)}</i></p><div class="row"><button class="p" id="fv"></button><button id="qz">Quiz deste animal</button></div>
+<p><b>Conservação:</b> ${esc(status(t))}</p><p><b>Classificação:</b> ${(t.ancestors||[]).filter(a=>['phylum','class','order','family'].includes(a.rank)).map(a=>esc(a.name)).join(', ')}</p>
+${body||'<p>Sem artigo em português para esta espécie.</p>'}
+<h2>Fontes</h2><p><a href="https://www.inaturalist.org/taxa/${t.id}">iNaturalist (mapa de distribuição)</a><br><a href="https://pt.wikipedia.org/wiki/${encodeURIComponent(t.name)}">Wikipédia, texto sob CC BY-SA</a></p>`;
+const draw=()=>$('#fv').textContent=on()?'♥ Remover dos favoritos':'♡ Favoritar';draw();
+$('#fv').onclick=()=>{favs=on()?favs.filter(f=>f.id!=t.id):[...favs,{id:t.id,name:t.name,preferred_common_name:t.preferred_common_name,default_photo:t.default_photo&&{medium_url:t.default_photo.medium_url}}];try{localStorage.ae=JSON.stringify(favs)}catch{alert('Não foi possível salvar.')}draw()};
+$('#qz').onclick=()=>quizOne(t)}catch{fail(m,()=>sheet(id))}}
+const mix=a=>a.sort(()=>Math.random()-.5);
+const opts=(right,pool)=>mix([right,...mix([...new Set(pool)].filter(x=>x!=right)).slice(0,3)]);
+async function quizOne(t){m.textContent='Preparando…';try{
+const o=await taxa('rank=species&per_page=30&taxon_id=1'),fam=(t.ancestors||[]).find(a=>a.rank=='family');
+const Q=[{q:`Qual é o nome científico de ${name(t)}?`,a:t.name,o:opts(t.name,o.map(x=>x.name))},
+{q:`A que grupo pertence ${name(t)}?`,a:group(t),o:opts(group(t),CATS.slice(1,10).map(c=>c[0]))}];
+if(fam)Q.push({q:'Qual é a família desta espécie?',a:fam.name,o:opts(fam.name,['Felidae','Canidae','Anatidae','Colubridae','Hylidae','Nymphalidae'])});
+if(t.conservation_status&&IUCN[t.conservation_status.status.toLowerCase()])Q.push({q:'Qual é o estado de conservação informado?',a:status(t),o:opts(status(t),Object.values(IUCN))});
+play(Q)}catch{fail(m,()=>quizOne(t))}}
+const group=t=>(CATS.slice(1).find(c=>String(c[1]).split(',').some(i=>(t.ancestor_ids||[]).includes(+i)))||CATS[10])[0];
+async function quiz(ci){m.textContent='Preparando…';try{
+const l=(await taxa(`rank=species&per_page=100&taxon_id=${CATS[ci][1]}`)).filter(t=>t.preferred_common_name&&t.default_photo);
+play(mix([...l]).slice(0,10).map(t=>({q:'Que animal é este?',img:t.default_photo.medium_url,credit:t.default_photo.attribution,a:name(t),o:opts(name(t),l.map(name))})))}catch{fail(m,()=>quiz(ci))}}
+function play(Q,i=0,score=0){if(i==Q.length){m.innerHTML=`<div class="hero"><h1>${score} de ${Q.length}</h1><p>${score==Q.length?'Acertou tudo!':'Explore as fichas e tente de novo.'}</p><br><button class="p" id="r">Jogar de novo</button></div>`;$('#r').onclick=()=>play(Q);return}
+const q=Q[i];m.innerHTML=`<p>Pergunta ${i+1} de ${Q.length}, ${score} ponto(s)</p><progress value="${i}" max="${Q.length}" style="width:100%"></progress><h2>${esc(q.q)}</h2>${q.img?`<img class="big" style="max-height:300px" src="${esc(q.img)}" alt=""><small>${esc(q.credit)}</small>`:''}${q.o.map(o=>`<button class="o">${esc(o)}</button>`).join('')}<div id="r"></div>`;
+const B=[...m.querySelectorAll('.o')];B.forEach((b,k)=>b.onclick=()=>{const ok=q.o[k]==q.a;B.forEach((x,j)=>{x.disabled=true;if(q.o[j]==q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');$('#r').innerHTML=`<p>${ok?'Correto!':'Resposta certa: '+esc(q.a)}</p><button class="p">Continuar</button>`;$('#r button').onclick=()=>play(Q,i+1,score+ok)})}
+function route(){const h=location.hash.slice(1)||'inicio';
+$('#n').innerHTML=[['inicio','Início','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['explorar','Buscar','M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M15 15l6 6'],['quizzes','Quiz','M7 3h10v6a5 5 0 0 1-10 0zM7 5H3q0 5 5 6M17 5h4q0 5-5 6M12 14v6M8 21h8'],['favoritos','Favoritos','M12 3l2.800 6 6.200.700-4.600 4.300 1.300 6.500-5.700-3.300-5.700 3.300 1.300-6.500L3 9.700 9.200 9z']].map(x=>`<a href="#${x[0]}" class="${h==x[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${x[2]}"/></svg><br>${x[1]}</a>`).join('');scrollTo(0,0);
+if(h.startsWith('a/'))sheet(h.slice(2));else if(h=='explorar')explore();
+else if(h=='quizzes'){m.innerHTML=`<h1>Quizzes</h1><p>10 perguntas com fotos. Escolha um tema.</p><div class="grid">${CATS.map((c,i)=>`<button onclick="quiz(${i})">${c[2]} ${i?c[0]:'Natureza em geral'}</button>`).join('')}</div>`}
+else if(h=='favoritos')m.innerHTML=`<h1>Favoritos</h1><div class="grid">${favs.map(card).join('')}</div>${favs.length?'':'<p>Toque em “Favoritar” na ficha de um animal para guardá-lo aqui.</p>'}`;
+else home()}
+addEventListener('hashchange',route);route();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
